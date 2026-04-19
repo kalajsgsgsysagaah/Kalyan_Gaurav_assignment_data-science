@@ -1,0 +1,610 @@
+{
+  "meta": {
+    "version": "1.0",
+    "title": "The Daily Reflection Tree",
+    "description": "An end-of-day deterministic reflection tool. Three axes: Locus (Victim↔Victor), Orientation (Entitlement↔Contribution), Radius (Self-Centric↔Altrocentric). No LLM at runtime.",
+    "axes": [
+      {
+        "id": "axis1",
+        "name": "Locus",
+        "spectrum": "Victim ↔ Victor",
+        "poles": { "low": "external", "high": "internal" },
+        "sources": ["Rotter (1954) Locus of Control", "Dweck (2006) Mindset"]
+      },
+      {
+        "id": "axis2",
+        "name": "Orientation",
+        "spectrum": "Entitlement ↔ Contribution",
+        "poles": { "low": "entitlement", "high": "contribution" },
+        "sources": ["Campbell et al. (2004) Psychological Entitlement", "Organ (1988) OCB"]
+      },
+      {
+        "id": "axis3",
+        "name": "Radius",
+        "spectrum": "Self-Centric ↔ Altrocentric",
+        "poles": { "low": "self", "high": "other" },
+        "sources": ["Maslow (1969) Self-Transcendence", "Batson (2011) Perspective-Taking"]
+      }
+    ]
+  },
+
+  "nodes": [
+
+    {
+      "id": "START",
+      "parentId": null,
+      "type": "start",
+      "text": "Good evening. This is your space — a few minutes just for you, to look honestly at today before you close it. No right answers. No performance. Just reflection.",
+      "options": [],
+      "routing": [{ "goto": "A1_OPEN" }],
+      "signal": null,
+      "axis": null
+    },
+
+    {
+      "id": "A1_OPEN",
+      "parentId": "START",
+      "type": "question",
+      "text": "Let's start simply. If today were a weather report, what would it say?",
+      "options": ["Clear skies — things went smoothly", "Partly cloudy — mixed moments", "Overcast — heavy and draining", "Stormy — it was genuinely hard"],
+      "routing": [
+        { "when": ["Clear skies — things went smoothly", "Partly cloudy — mixed moments"], "goto": "A1_D1_HIGH" },
+        { "when": ["Overcast — heavy and draining", "Stormy — it was genuinely hard"], "goto": "A1_D1_LOW" }
+      ],
+      "signal": null,
+      "axis": "axis1",
+      "decisionNode": "A1_D1"
+    },
+
+    {
+      "id": "A1_D1_HIGH",
+      "parentId": "A1_OPEN",
+      "type": "decision",
+      "text": null,
+      "options": [],
+      "routing": [{ "goto": "A1_Q_AGENCY_HIGH" }],
+      "signal": null,
+      "axis": "axis1"
+    },
+
+    {
+      "id": "A1_D1_LOW",
+      "parentId": "A1_OPEN",
+      "type": "decision",
+      "text": null,
+      "options": [],
+      "routing": [{ "goto": "A1_Q_AGENCY_LOW" }],
+      "signal": null,
+      "axis": "axis1"
+    },
+
+    {
+      "id": "A1_Q_AGENCY_HIGH",
+      "parentId": "A1_D1_HIGH",
+      "type": "question",
+      "text": "You described today as '{A1_OPEN.answer}'. When a moment went well, what made it happen?",
+      "options": [
+        "I had prepared well for it",
+        "I adapted quickly when things shifted",
+        "The team came through",
+        "It just happened to work out"
+      ],
+      "routing": [
+        { "when": ["I had prepared well for it", "I adapted quickly when things shifted"], "goto": "A1_D2_INT" },
+        { "when": ["The team came through", "It just happened to work out"], "goto": "A1_D2_EXT" }
+      ],
+      "signal": null,
+      "axis": "axis1"
+    },
+
+    {
+      "id": "A1_Q_AGENCY_LOW",
+      "parentId": "A1_D1_LOW",
+      "type": "question",
+      "text": "You described today as '{A1_OPEN.answer}'. When things got difficult, what was your first instinct?",
+      "options": [
+        "Figure out what I could still control",
+        "Wait for the situation to resolve itself",
+        "Push through alone, even if exhausting",
+        "Feel stuck, unsure what to do next"
+      ],
+      "routing": [
+        { "when": ["Figure out what I could still control", "Push through alone, even if exhausting"], "goto": "A1_D2_INT" },
+        { "when": ["Wait for the situation to resolve itself", "Feel stuck, unsure what to do next"], "goto": "A1_D2_EXT" }
+      ],
+      "signal": null,
+      "axis": "axis1"
+    },
+
+    {
+      "id": "A1_D2_INT",
+      "parentId": null,
+      "type": "decision",
+      "text": null,
+      "options": [],
+      "routing": [{ "goto": "A1_Q_CHOICE" }],
+      "signal": "axis1:internal",
+      "axis": "axis1"
+    },
+
+    {
+      "id": "A1_D2_EXT",
+      "parentId": null,
+      "type": "decision",
+      "text": null,
+      "options": [],
+      "routing": [{ "goto": "A1_Q_CHOICE_EXT" }],
+      "signal": "axis1:external",
+      "axis": "axis1"
+    },
+
+    {
+      "id": "A1_Q_CHOICE",
+      "parentId": "A1_D2_INT",
+      "type": "question",
+      "text": "Think of a specific moment today where you made a deliberate choice — even a small one. Which best describes it?",
+      "options": [
+        "I chose how I responded, even when I was frustrated",
+        "I redirected a conversation that was going off-track",
+        "I decided to do something differently than usual",
+        "I'm not sure I made many conscious choices today"
+      ],
+      "routing": [
+        { "when": ["I chose how I responded, even when I was frustrated", "I redirected a conversation that was going off-track", "I decided to do something differently than usual"], "goto": "A1_R_INT" },
+        { "when": ["I'm not sure I made many conscious choices today"], "goto": "A1_R_MID" }
+      ],
+      "signal": "axis1:internal",
+      "axis": "axis1"
+    },
+
+    {
+      "id": "A1_Q_CHOICE_EXT",
+      "parentId": "A1_D2_EXT",
+      "type": "question",
+      "text": "When something got in your way today, where did your attention go first?",
+      "options": [
+        "To who or what caused the problem",
+        "To how unfair or poorly-timed it was",
+        "To finding some small thing I could still do",
+        "I honestly wasn't sure where to look"
+      ],
+      "routing": [
+        { "when": ["To who or what caused the problem", "To how unfair or poorly-timed it was"], "goto": "A1_R_EXT" },
+        { "when": ["To finding some small thing I could still do", "I honestly wasn't sure where to look"], "goto": "A1_R_MID" }
+      ],
+      "signal": "axis1:external",
+      "axis": "axis1"
+    },
+
+    {
+      "id": "A1_R_INT",
+      "parentId": "A1_Q_CHOICE",
+      "type": "reflection",
+      "text": "You see your hand in what happened today. That's agency — not everything going your way, but staying in the driver's seat even on a '{A1_OPEN.answer}' kind of day. That's not a small thing.",
+      "options": [],
+      "routing": [{ "goto": "BRIDGE_1_2" }],
+      "signal": "axis1:internal",
+      "axis": "axis1"
+    },
+
+    {
+      "id": "A1_R_EXT",
+      "parentId": "A1_Q_CHOICE_EXT",
+      "type": "reflection",
+      "text": "A hard day pulls your attention outward — to what others did or didn't do, to timing, to luck. That's understandable. But somewhere in there, you made at least one call. Even 'I waited' is a choice. Worth sitting with.",
+      "options": [],
+      "routing": [{ "goto": "BRIDGE_1_2" }],
+      "signal": "axis1:external",
+      "axis": "axis1"
+    },
+
+    {
+      "id": "A1_R_MID",
+      "parentId": null,
+      "type": "reflection",
+      "text": "Today might have felt more reactive than intentional — carried by events rather than steering them. Most days have moments of both. The noticing itself is the beginning of more agency tomorrow.",
+      "options": [],
+      "routing": [{ "goto": "BRIDGE_1_2" }],
+      "signal": "axis1:external",
+      "axis": "axis1"
+    },
+
+    {
+      "id": "BRIDGE_1_2",
+      "parentId": null,
+      "type": "bridge",
+      "text": "Let's shift. You've looked at how you handled what happened. Now let's look at what you brought to others.",
+      "options": [],
+      "routing": [{ "goto": "A2_OPEN" }],
+      "signal": null,
+      "axis": null
+    },
+
+    {
+      "id": "A2_OPEN",
+      "parentId": "BRIDGE_1_2",
+      "type": "question",
+      "text": "Think about your interactions today. Which of these moments feels most familiar?",
+      "options": [
+        "I helped someone with something that wasn't strictly my job",
+        "I felt my work wasn't recognized the way it deserved",
+        "I voluntarily shared something useful — a resource, an idea, feedback",
+        "I felt others weren't carrying their fair share"
+      ],
+      "routing": [
+        { "when": ["I helped someone with something that wasn't strictly my job", "I voluntarily shared something useful — a resource, an idea, feedback"], "goto": "A2_D1_CONTRIB" },
+        { "when": ["I felt my work wasn't recognized the way it deserved", "I felt others weren't carrying their fair share"], "goto": "A2_D1_ENTITLE" }
+      ],
+      "signal": null,
+      "axis": "axis2"
+    },
+
+    {
+      "id": "A2_D1_CONTRIB",
+      "parentId": "A2_OPEN",
+      "type": "decision",
+      "text": null,
+      "options": [],
+      "routing": [{ "goto": "A2_Q_CONTRIB_DEPTH" }],
+      "signal": "axis2:contribution",
+      "axis": "axis2"
+    },
+
+    {
+      "id": "A2_D1_ENTITLE",
+      "parentId": "A2_OPEN",
+      "type": "decision",
+      "text": null,
+      "options": [],
+      "routing": [{ "goto": "A2_Q_ENTITLE_DEPTH" }],
+      "signal": "axis2:entitlement",
+      "axis": "axis2"
+    },
+
+    {
+      "id": "A2_Q_CONTRIB_DEPTH",
+      "parentId": "A2_D1_CONTRIB",
+      "type": "question",
+      "text": "When you helped or contributed today, what was the honest motivation?",
+      "options": [
+        "I genuinely wanted to — it felt right",
+        "I thought it would be noticed or remembered",
+        "It was expected, so I did it without much thought",
+        "I wanted to show I was capable"
+      ],
+      "routing": [
+        { "when": ["I genuinely wanted to — it felt right", "It was expected, so I did it without much thought"], "goto": "A2_D2_CONTRIB_HIGH" },
+        { "when": ["I thought it would be noticed or remembered", "I wanted to show I was capable"], "goto": "A2_D2_CONTRIB_MID" }
+      ],
+      "signal": null,
+      "axis": "axis2"
+    },
+
+    {
+      "id": "A2_Q_ENTITLE_DEPTH",
+      "parentId": "A2_D1_ENTITLE",
+      "type": "question",
+      "text": "That feeling of not being fully recognized — how long did it stay with you today?",
+      "options": [
+        "Briefly — I noticed it and moved on",
+        "Through most of the afternoon",
+        "It affected how I worked or spoke to others",
+        "I'm still carrying it now"
+      ],
+      "routing": [
+        { "when": ["Briefly — I noticed it and moved on"], "goto": "A2_D2_ENTITLE_LOW" },
+        { "when": ["Through most of the afternoon", "It affected how I worked or spoke to others", "I'm still carrying it now"], "goto": "A2_D2_ENTITLE_HIGH" }
+      ],
+      "signal": "axis2:entitlement",
+      "axis": "axis2"
+    },
+
+    {
+      "id": "A2_D2_CONTRIB_HIGH",
+      "parentId": "A2_Q_CONTRIB_DEPTH",
+      "type": "decision",
+      "text": null,
+      "options": [],
+      "routing": [{ "goto": "A2_R_CONTRIB" }],
+      "signal": "axis2:contribution",
+      "axis": "axis2"
+    },
+
+    {
+      "id": "A2_D2_CONTRIB_MID",
+      "parentId": "A2_Q_CONTRIB_DEPTH",
+      "type": "decision",
+      "text": null,
+      "options": [],
+      "routing": [{ "goto": "A2_R_CONTRIB_MID" }],
+      "signal": "axis2:contribution",
+      "axis": "axis2"
+    },
+
+    {
+      "id": "A2_D2_ENTITLE_LOW",
+      "parentId": "A2_Q_ENTITLE_DEPTH",
+      "type": "decision",
+      "text": null,
+      "options": [],
+      "routing": [{ "goto": "A2_R_ENTITLE_LOW" }],
+      "signal": "axis2:entitlement",
+      "axis": "axis2"
+    },
+
+    {
+      "id": "A2_D2_ENTITLE_HIGH",
+      "parentId": "A2_Q_ENTITLE_DEPTH",
+      "type": "decision",
+      "text": null,
+      "options": [],
+      "routing": [{ "goto": "A2_R_ENTITLE_HIGH" }],
+      "signal": "axis2:entitlement",
+      "axis": "axis2"
+    },
+
+    {
+      "id": "A2_R_CONTRIB",
+      "parentId": "A2_D2_CONTRIB_HIGH",
+      "type": "reflection",
+      "text": "You gave today — and from what sounds like a genuine place. That's organizational citizenship: discretionary effort that doesn't ask for a receipt. It's what makes teams actually work, even when nobody's watching.",
+      "options": [],
+      "routing": [{ "goto": "BRIDGE_2_3" }],
+      "signal": "axis2:contribution",
+      "axis": "axis2"
+    },
+
+    {
+      "id": "A2_R_CONTRIB_MID",
+      "parentId": "A2_D2_CONTRIB_MID",
+      "type": "reflection",
+      "text": "You contributed today — and you're honest that recognition played a role. That's not wrong. The healthiest motivation often has self-interest woven in. The question worth carrying: was the act itself worth doing, regardless of whether anyone noticed?",
+      "options": [],
+      "routing": [{ "goto": "BRIDGE_2_3" }],
+      "signal": "axis2:contribution",
+      "axis": "axis2"
+    },
+
+    {
+      "id": "A2_R_ENTITLE_LOW",
+      "parentId": "A2_D2_ENTITLE_LOW",
+      "type": "reflection",
+      "text": "You felt underrecognized — and you let it pass quickly. That resilience is real. It's worth asking: was there a moment today where you gave something without keeping score? Even a small one?",
+      "options": [],
+      "routing": [{ "goto": "BRIDGE_2_3" }],
+      "signal": "axis2:entitlement",
+      "axis": "axis2"
+    },
+
+    {
+      "id": "A2_R_ENTITLE_HIGH",
+      "parentId": "A2_D2_ENTITLE_HIGH",
+      "type": "reflection",
+      "text": "The feeling of not being seen for what you give — it's genuinely hard. It can quietly shift you from giving to keeping score. Not wrong to feel it. Worth noticing: when you were in that mode today, what did others experience from you?",
+      "options": [],
+      "routing": [{ "goto": "BRIDGE_2_3" }],
+      "signal": "axis2:entitlement",
+      "axis": "axis2"
+    },
+
+    {
+      "id": "BRIDGE_2_3",
+      "parentId": null,
+      "type": "bridge",
+      "text": "Last stretch. You've looked at how you handled things, and what you gave. Now let's zoom out — to who else was in your day.",
+      "options": [],
+      "routing": [{ "goto": "A3_OPEN" }],
+      "signal": null,
+      "axis": null
+    },
+
+    {
+      "id": "A3_OPEN",
+      "parentId": "BRIDGE_2_3",
+      "type": "question",
+      "text": "When you think about today's most significant moment, whose experience comes to mind?",
+      "options": [
+        "Mine — it was primarily about my goals or my struggles",
+        "My team's — we were all in it together",
+        "A specific colleague who had it harder than me",
+        "The person or people we ultimately serve — the customer, the user, the community"
+      ],
+      "routing": [
+        { "when": ["Mine — it was primarily about my goals or my struggles"], "goto": "A3_D1_SELF" },
+        { "when": ["My team's — we were all in it together"], "goto": "A3_D1_TEAM" },
+        { "when": ["A specific colleague who had it harder than me", "The person or people we ultimately serve — the customer, the user, the community"], "goto": "A3_D1_OTHER" }
+      ],
+      "signal": null,
+      "axis": "axis3"
+    },
+
+    {
+      "id": "A3_D1_SELF",
+      "parentId": "A3_OPEN",
+      "type": "decision",
+      "text": null,
+      "options": [],
+      "routing": [{ "goto": "A3_Q_SELF_DEPTH" }],
+      "signal": "axis3:self",
+      "axis": "axis3"
+    },
+
+    {
+      "id": "A3_D1_TEAM",
+      "parentId": "A3_OPEN",
+      "type": "decision",
+      "text": null,
+      "options": [],
+      "routing": [{ "goto": "A3_Q_TEAM_DEPTH" }],
+      "signal": "axis3:other",
+      "axis": "axis3"
+    },
+
+    {
+      "id": "A3_D1_OTHER",
+      "parentId": "A3_OPEN",
+      "type": "decision",
+      "text": null,
+      "options": [],
+      "routing": [{ "goto": "A3_Q_OTHER_DEPTH" }],
+      "signal": "axis3:other",
+      "axis": "axis3"
+    },
+
+    {
+      "id": "A3_Q_SELF_DEPTH",
+      "parentId": "A3_D1_SELF",
+      "type": "question",
+      "text": "When you were deep in your own experience today, did you have a moment of noticing how someone else was doing?",
+      "options": [
+        "Yes — I checked in with someone, even briefly",
+        "I noticed but didn't do anything about it",
+        "Honestly, I was too absorbed in my own stuff",
+        "Today wasn't a day I had bandwidth for others"
+      ],
+      "routing": [
+        { "when": ["Yes — I checked in with someone, even briefly"], "goto": "A3_D2_MID" },
+        { "when": ["I noticed but didn't do anything about it", "Honestly, I was too absorbed in my own stuff", "Today wasn't a day I had bandwidth for others"], "goto": "A3_D2_SELF_LOW" }
+      ],
+      "signal": "axis3:self",
+      "axis": "axis3"
+    },
+
+    {
+      "id": "A3_Q_TEAM_DEPTH",
+      "parentId": "A3_D1_TEAM",
+      "type": "question",
+      "text": "When you thought about the team, what was your primary concern?",
+      "options": [
+        "How the team was coping or feeling",
+        "Whether we'd hit our shared goals",
+        "Whether my contribution was visible within the team",
+        "Both the team and the people we serve"
+      ],
+      "routing": [
+        { "when": ["How the team was coping or feeling", "Both the team and the people we serve"], "goto": "A3_D2_OTHER_HIGH" },
+        { "when": ["Whether we'd hit our shared goals", "Whether my contribution was visible within the team"], "goto": "A3_D2_MID" }
+      ],
+      "signal": "axis3:other",
+      "axis": "axis3"
+    },
+
+    {
+      "id": "A3_Q_OTHER_DEPTH",
+      "parentId": "A3_D1_OTHER",
+      "type": "question",
+      "text": "When you noticed someone else's experience today — what did you do with that awareness?",
+      "options": [
+        "I did something to help, even something small",
+        "I acknowledged it to myself but moved on",
+        "I felt it deeply — it changed how my day felt",
+        "I brought others into the situation to help"
+      ],
+      "routing": [
+        { "when": ["I did something to help, even something small", "I brought others into the situation to help"], "goto": "A3_D2_OTHER_HIGH" },
+        { "when": ["I acknowledged it to myself but moved on", "I felt it deeply — it changed how my day felt"], "goto": "A3_D2_MID" }
+      ],
+      "signal": "axis3:other",
+      "axis": "axis3"
+    },
+
+    {
+      "id": "A3_D2_SELF_LOW",
+      "parentId": "A3_Q_SELF_DEPTH",
+      "type": "decision",
+      "text": null,
+      "options": [],
+      "routing": [{ "goto": "A3_R_SELF" }],
+      "signal": "axis3:self",
+      "axis": "axis3"
+    },
+
+    {
+      "id": "A3_D2_MID",
+      "parentId": null,
+      "type": "decision",
+      "text": null,
+      "options": [],
+      "routing": [{ "goto": "A3_R_MID" }],
+      "signal": "axis3:other",
+      "axis": "axis3"
+    },
+
+    {
+      "id": "A3_D2_OTHER_HIGH",
+      "parentId": null,
+      "type": "decision",
+      "text": null,
+      "options": [],
+      "routing": [{ "goto": "A3_R_OTHER" }],
+      "signal": "axis3:other",
+      "axis": "axis3"
+    },
+
+    {
+      "id": "A3_R_SELF",
+      "parentId": "A3_D2_SELF_LOW",
+      "type": "reflection",
+      "text": "Today, your frame was mostly self-referential. That happens — some days just demand all of you. The question Maslow raised in his later work: what would it feel like to have the same intensity of focus, but pointed outward? Not a criticism. Just a question worth carrying into tomorrow.",
+      "options": [],
+      "routing": [{ "goto": "SUMMARY" }],
+      "signal": "axis3:self",
+      "axis": "axis3"
+    },
+
+    {
+      "id": "A3_R_MID",
+      "parentId": "A3_D2_MID",
+      "type": "reflection",
+      "text": "You moved between your own experience and others' today — noticing but not always acting. That awareness is real. Perspective-taking, even without action, changes how you read situations. You're already partway toward a wider radius.",
+      "options": [],
+      "routing": [{ "goto": "SUMMARY" }],
+      "signal": "axis3:other",
+      "axis": "axis3"
+    },
+
+    {
+      "id": "A3_R_OTHER",
+      "parentId": "A3_D2_OTHER_HIGH",
+      "type": "reflection",
+      "text": "Today you oriented beyond yourself — toward a colleague, the team, or the people you ultimately serve. That's what Maslow called self-transcendence: the realization that contributing to something beyond yourself is the most reliable source of meaning. You found some of that today.",
+      "options": [],
+      "routing": [{ "goto": "SUMMARY" }],
+      "signal": "axis3:other",
+      "axis": "axis3"
+    },
+
+    {
+      "id": "SUMMARY",
+      "parentId": null,
+      "type": "summary",
+      "text": "Here's what today looked like:\n\nYou described it as '{A1_OPEN.answer}' — and on agency, you leaned toward {axis1.dominant}. On contribution, your orientation was {axis2.dominant}. On radius, your frame was {axis3.dominant}.\n\n{summary_reflection}\n\nThat's enough for tonight. Tomorrow is another chance.",
+      "options": [],
+      "routing": [{ "goto": "END" }],
+      "signal": null,
+      "axis": null,
+      "summaryReflections": {
+        "internal_contribution_other": "You showed up today with real intentionality — owning your responses, giving without keeping score, and staying aware of the people around you. That's a full day in the best sense.",
+        "internal_contribution_self": "You had agency and you gave generously. Your frame was mostly internal today — which means there's still a wider lens available to you. What would it look like to bring that same energy outward tomorrow?",
+        "internal_entitlement_other": "You took ownership of your day and kept others in view — that's a solid foundation. The gap between your orientation (what you're owed) and your radius (who matters) is worth sitting with.",
+        "internal_entitlement_self": "You had real agency today, but both your sense of what you deserved and your frame of concern were turned inward. You can't change that now. But it's worth asking: what would the same energy look like pointed outward?",
+        "external_contribution_other": "Today felt outside your control, but you still showed up for others. That's harder than it sounds. Giving when you don't feel empowered is a quiet form of resilience.",
+        "external_contribution_self": "Today was hard to navigate, and you still found ways to give. Your frame stayed mostly on your own experience — which makes sense when the day was draining. Tomorrow you might have more bandwidth to widen the radius.",
+        "external_entitlement_other": "Some of today felt like it was happening to you, and the recognition felt thin — but you still noticed others around you. That outward gaze is worth cultivating, even on difficult days.",
+        "external_entitlement_self": "Today gave you a lot to absorb — things outside your control, a sense of being undervalued, and a frame that stayed close to your own experience. All of that is real. What's also true: tomorrow is structurally identical, and you get to choose where your attention goes first."
+      }
+    },
+
+    {
+      "id": "END",
+      "parentId": "SUMMARY",
+      "type": "end",
+      "text": "Rest well. See you tomorrow evening.",
+      "options": [],
+      "routing": [],
+      "signal": null,
+      "axis": null
+    }
+
+  ]
+}
